@@ -1,0 +1,160 @@
+import java.nio.file.Files
+import java.nio.file.Paths
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
+plugins {
+    id 'java'
+    id 'java-library'
+    id 'distribution'
+    id 'application'
+    id 'org.jreleaser' version '1.24.0'
+}
+
+group = 'com.codelry.util.ycsb.mongodb'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.codelry.util.ycsb:ycsb-core:0.18.4'
+    implementation 'org.mongodb:mongodb-driver-sync:5.9.1'
+    implementation 'org.slf4j:slf4j-api:2.0.18'
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation platform('org.testcontainers:testcontainers-bom:2.0.5')
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-mongodb'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.compileJava {
+    options.release = 17
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    onlyIf {
+        gradle.startParameter.taskNames.any { it.toLowerCase().contains('test') }
+    }
+    testLogging {
+        events "PASSED", "SKIPPED", "FAILED"
+        exceptionFormat = TestExceptionFormat.FULL
+        showStandardStreams true
+    }
+}
+
+tasks.register('printTestClasspath') {
+    doLast {
+        println "Test Classpath:"
+        sourceSets.test.runtimeClasspath.each { file ->
+            println file.absolutePath
+        }
+    }
+}
+
+tasks.register('updateAppVersionProperties') {
+    doLast {
+        def appPropertiesFile = file("src/main/resources/project.properties")
+        def properties = new Properties()
+        if (appPropertiesFile.exists()) {
+            appPropertiesFile.withInputStream { properties.load(it) }
+        }
+        properties.setProperty("version", project.version.toString())
+        appPropertiesFile.withWriter { properties.store(it, null) }
+    }
+}
+
+tasks.withType(Test).configureEach {
+    environment 'TESTCONTAINERS_RYUK_DISABLED', 'true'
+    doFirst {
+        def envFile = file('.env')
+        if (envFile.exists()) {
+            Files.readAllLines(Paths.get(envFile.toURI())).each { line ->
+                if (line && !line.startsWith('#')) {
+                    def parts = line.split('=', 2)
+                    if (parts.length == 2) {
+                        environment parts[0].trim(), parts[1].trim()
+                    }
+                }
+            }
+        }
+    }
+}
+
+sourceSets {
+    test {
+        resources {
+            srcDir 'src/test/conf'
+            include '**/*'
+        }
+    }
+}
+
+application {
+    mainClass = 'com.codelry.util.ycsb.RunBenchmark'
+    applicationDistribution.from("src/main/conf/") {
+        into "conf"
+    }
+}
+
+tasks.named("startScripts") {
+    doLast {
+        def unixScript = file("${outputDir}/${project.name}")
+        unixScript.text = unixScript.text.replace(
+                'CLASSPATH=$APP_HOME/lib',
+                'CLASSPATH=$APP_HOME/conf:$APP_HOME/lib'
+        )
+
+        def windowsScript = file("$outputDir/${project.name}.bat")
+        windowsScript.text = windowsScript.text.replace(
+                'set CLASSPATH=%APP_HOME%\\lib',
+                'set CLASSPATH=%APP_HOME%\\conf;%APP_HOME%\\lib'
+        )
+    }
+}
+
+tasks.named("distTar") {
+    compression = Compression.GZIP
+}
+
+jreleaser {
+    project {
+        name = 'ycsb-mongodb'
+        description = 'MongoDB YCSB implementation'
+        website = 'https://github.com/mminichino/ycsb-mongodb'
+        authors = ['Michael Minichino']
+        license = 'Apache-2.0'
+        copyright = "2026 Michael Minichino"
+    }
+
+    release {
+        github {
+            repoOwner = 'mminichino'
+            name = 'ycsb-mongodb'
+            branch = 'main'
+            changelog {
+                enabled = false
+            }
+        }
+    }
+
+    distributions {
+        app {
+            distributionType = 'JAVA_BINARY'
+            artifacts {
+                artifact {
+                    path = "build/distributions/{{projectName}}-{{projectVersion}}.zip"
+                }
+            }
+        }
+    }
+}
