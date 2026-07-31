@@ -1,12 +1,7 @@
 package com.codelry.util.ycsb.mongodb;
 
 import com.codelry.util.ycsb.TestSetup;
-import com.mongodb.ConnectionString;
-import com.mongodb.MongoClientSettings;
-import com.mongodb.ServerApi;
-import com.mongodb.ServerApiVersion;
 import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Indexes;
 import org.bson.BsonDocument;
@@ -20,7 +15,7 @@ import java.util.Properties;
 import java.util.Scanner;
 
 /**
- * Prepare MongoDB collection for testing.
+ * Prepare a MongoDB collection for testing.
  */
 public final class RunPrep extends TestSetup {
 
@@ -61,17 +56,8 @@ public final class RunPrep extends TestSetup {
   }
 
   public static void prepareCollection(MongoConfig mongoConfig) {
-    ServerApi serverApi = ServerApi.builder()
-        .version(ServerApiVersion.V1)
-        .build();
-
-    MongoClientSettings settings = MongoClientSettings.builder()
-        .applyConnectionString(new ConnectionString(mongoConfig.getMongodbUrl()))
-        .serverApi(serverApi)
-        .build();
-
-    try (MongoClient mongoClient = MongoClients.create(settings)) {
-      MongoDatabase database = mongoClient.getDatabase(mongoConfig.getDatabase());
+    try (MongoClient mongoClient = mongoConfig.getMongoClient()) {
+      MongoDatabase database = mongoConfig.getMongoDatabase(mongoClient);
       String collection = mongoConfig.getCollection();
 
       logger.info("Dropping collection {} if it exists", collection);

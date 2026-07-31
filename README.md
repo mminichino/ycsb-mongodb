@@ -1,5 +1,5 @@
 # MongoDB YCSB 1.0.0
-This package is a YCSB implementation to test MongoDB. It is based on YCSB core 0.18.4.
+This package is a YCSB implementation to test MongoDB. It is based on YCSB core 0.18.5.
 
 ## Requirements
 - Java 17 JRE or JDK
@@ -40,11 +40,20 @@ bin\ycsb-mongodb.bat
 
 ## MongoDB Configuration Parameters
 
-- `mongodb.url` — MongoDB URI / connection string (default: `mongodb://localhost:27017`)
+- `mongodb.host` — Hostname(s); comma-separated for multiple hosts (default: `localhost`)
+- `mongodb.port` — Port (default: `27017`; omitted when `mongodb.srv=true`)
 - `mongodb.database` — Database name (default: `ycsb`)
 - `mongodb.collection` — Collection name (default: `usertable`)
+- `mongodb.username` / `mongodb.password` — Optional credentials for the connection URI
 - `mongodb.writeConcern` — Write concern: `unacknowledged`, `acknowledged`, `journaled`, `replica_acknowledged`, `majority`
-- `mongodb.readPreference` — Read preference: `primary`, `primary_preferred`, `secondary`, `secondary_preferred`, `nearest`
+- `mongodb.readPreference` — Read preference added to the URI (default: `secondaryPreferred`)
+- `mongodb.read.fallbackPrimary` — On point-read miss, retry against primary (default: `false`)
+- `mongodb.replicaSet` — Replica set name added to the URI when set
+- `mongodb.srv` — Use `mongodb+srv` scheme when `true` (default: `false`)
+- `mongodb.tls` — Enable TLS when `true` (default: `false`)
+- `mongodb.tls.verify` — Verify TLS certificates when `true`; when `false`, trust all certificates (default: `true`)
+- `retryWrites` — `retryWrites` URI option (default: `false`)
 - `mongodb.sharded` — Enable sharding setup during test prep (`true` / `false`)
+- `mongodb.debug` — Override logging to DEBUG level (`true` / `false`, default: `false`)
 - `batchsize` — Insert batch size (default: `1`)
 - `mongodb.upsert` — Use upsert for inserts (`true` / `false`)
