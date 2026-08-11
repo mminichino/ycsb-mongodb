@@ -204,7 +204,8 @@ abstract class MongoRecordStore implements RecordStore {
     mongo = MongoClients.create(settingsBuilder.build());
     db = mongoConfig.getMongoDatabase(mongo);
     collection = db.getCollection(collectionName);
-    LOGGER.info("mongo connection created to {} (mode={})", url, mongoConfig.getMode());
+    LOGGER.info("mongo connection created to {} (mode={})", mongoConfig.getHost(), mongoConfig.getMode());
+    LOGGER.debug("URL: {}", url);
   }
 
   private static String generateSchema(String keyId, int numFields) {
