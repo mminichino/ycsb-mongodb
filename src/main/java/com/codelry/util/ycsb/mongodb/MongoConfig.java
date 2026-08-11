@@ -58,6 +58,10 @@ public class MongoConfig {
   public static final String MONGODB_SRV = "mongodb.srv";
   public static final String MONGODB_REPLICA_SET = "mongodb.replicaSet";
   public static final String MONGODB_READ_FALLBACK_PRIMARY = "mongodb.read.fallbackPrimary";
+  public static final String MONGODB_MODE = "mongodb.mode";
+  public static final String MONGODB_MODE_NATIVE = "native";
+  public static final String MONGODB_MODE_STANDARD = "standard";
+  public static final String MONGODB_MODE_DEFAULT = MONGODB_MODE_NATIVE;
   public static final String RETRY_WRITES = "retryWrites";
   public static final String TEST_CONFIRMATION_RESPONSE = "test.confirmation.response";
 
@@ -75,6 +79,7 @@ public class MongoConfig {
   private final String replicaSet;
   private final boolean retryWrites;
   private final boolean readFallbackPrimary;
+  private final String mode;
   private final String username;
   private final String password;
   private final String confirmationResponse;
@@ -122,7 +127,7 @@ public class MongoConfig {
 
     if (!urlOverride.isEmpty()) {
       ConnectionString connectionString = new ConnectionString(urlOverride);
-      if (connectionString.getHosts() != null && !connectionString.getHosts().isEmpty()) {
+      if (!connectionString.getHosts().isEmpty()) {
         resolvedHost = String.join(",", connectionString.getHosts());
       }
       resolvedSrv = urlOverride.startsWith("mongodb+srv://");
@@ -157,6 +162,9 @@ public class MongoConfig {
     this.retryWrites = Boolean.parseBoolean(loaded.getProperty(RETRY_WRITES, "false"));
     this.readFallbackPrimary = Boolean.parseBoolean(
         loaded.getProperty(MONGODB_READ_FALLBACK_PRIMARY, "false"));
+    this.mode = resolveMode(firstNonEmpty(
+        System.getProperty(MONGODB_MODE),
+        loaded.getProperty(MONGODB_MODE, MONGODB_MODE_DEFAULT)));
     this.confirmationResponse = loaded.getProperty(TEST_CONFIRMATION_RESPONSE);
     this.mongodbUrl = buildMongodbUrl();
 
@@ -177,13 +185,14 @@ public class MongoConfig {
     this.properties.setProperty(RETRY_WRITES, Boolean.toString(this.retryWrites));
     this.properties.setProperty(MONGODB_READ_FALLBACK_PRIMARY,
         Boolean.toString(this.readFallbackPrimary));
+    this.properties.setProperty(MONGODB_MODE, this.mode);
     if (this.replicaSet != null && !this.replicaSet.isEmpty()) {
       this.properties.setProperty(MONGODB_REPLICA_SET, this.replicaSet);
     }
     if (this.username != null && !this.username.isEmpty()) {
       this.properties.setProperty(MONGODB_USERNAME, this.username);
     }
-    if (this.password != null && !this.password.isEmpty()) {
+    if (!this.password.isEmpty()) {
       this.properties.setProperty(MONGODB_PASSWORD, this.password);
     }
 
@@ -246,6 +255,21 @@ public class MongoConfig {
 
   private static String encode(String value) {
     return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+  }
+
+  /**
+   * Normalize {@code mongodb.mode} to {@code native} or {@code standard}.
+   */
+  static String resolveMode(String value) {
+    String normalized = value == null ? "" : value.trim().toLowerCase();
+    if (normalized.isEmpty()) {
+      return MONGODB_MODE_DEFAULT;
+    }
+    if (MONGODB_MODE_NATIVE.equals(normalized) || MONGODB_MODE_STANDARD.equals(normalized)) {
+      return normalized;
+    }
+    throw new IllegalArgumentException(
+        "Invalid mongodb.mode: '" + value + "'. Must be [ native | standard ]");
   }
 
   /**
@@ -405,6 +429,18 @@ public class MongoConfig {
 
   public boolean isReadFallbackPrimary() {
     return readFallbackPrimary;
+  }
+
+  public String getMode() {
+    return mode;
+  }
+
+  public boolean isNativeMode() {
+    return MONGODB_MODE_NATIVE.equals(mode);
+  }
+
+  public boolean isStandardMode() {
+    return MONGODB_MODE_STANDARD.equals(mode);
   }
 
   public String getUsername() {
