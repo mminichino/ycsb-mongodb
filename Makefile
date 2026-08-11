@@ -1,4 +1,4 @@
-.PHONY: build test release clean help
+.PHONY: build test publish release clean help
 
 GRADLEW := ./gradlew
 
@@ -11,13 +11,17 @@ help:
 	@echo "  clean    - Remove build outputs"
 
 build:
+	rm -rf build/
 	$(GRADLEW) build
 
-test:
+test: build
 	$(GRADLEW) test
 
-release: clean
+release: clean build
 	$(GRADLEW) jreleaserRelease
+
+publish: clean build
+	$(GRADLEW) jreleaserDeploy -PdeployMavenCentral=true
 
 clean:
 	$(GRADLEW) clean

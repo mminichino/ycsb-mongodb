@@ -1,5 +1,5 @@
-# MongoDB YCSB 1.0.0
-This package is a YCSB implementation to test MongoDB. It is based on YCSB core 0.18.5.
+# MongoDB YCSB 1.0.1
+This package is a YCSB implementation to test MongoDB. It is based on YCSB core 0.18.6.
 
 ## Requirements
 - Java 17 JRE or JDK
@@ -11,7 +11,7 @@ This package is a YCSB implementation to test MongoDB. It is based on YCSB core 
 ### 1. Set up YCSB
 Download the distribution to begin testing.
 ```
-curl -OLs https://github.com/mminichino/ycsb-mongodb/releases/download/v1.0.0/ycsb-mongodb-1.0.0.zip
+curl -OLs https://github.com/mminichino/ycsb-mongodb/releases/download/v1.0.1/ycsb-mongodb-1.0.1.zip
 ```
 ```
 unzip ycsb-mongodb-1.0.0.zip
@@ -44,6 +44,7 @@ bin\ycsb-mongodb.bat
 - `mongodb.port` — Port (default: `27017`; omitted when `mongodb.srv=true`)
 - `mongodb.database` — Database name (default: `ycsb`)
 - `mongodb.collection` — Collection name (default: `usertable`)
+- `mongodb.mode` — Record store: `native` (default, MongoDB sessions with causal consistency) or `standard` (cross-platform compatible with DocumentDB and similar)
 - `mongodb.username` / `mongodb.password` — Optional credentials for the connection URI
 - `mongodb.writeConcern` — Write concern: `unacknowledged`, `acknowledged`, `journaled`, `replica_acknowledged`, `majority`
 - `mongodb.readPreference` — Read preference added to the URI (default: `secondaryPreferred`)
