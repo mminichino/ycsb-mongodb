@@ -1,5 +1,5 @@
-# MongoDB YCSB 1.0.2
-This package is a YCSB implementation to test MongoDB. It is based on YCSB core 0.18.6.
+# MongoDB YCSB 1.0.3
+This package is a YCSB implementation to test MongoDB. It is based on YCSB core 0.18.9.
 
 ## Requirements
 - Java 17 JRE or JDK
@@ -11,7 +11,7 @@ This package is a YCSB implementation to test MongoDB. It is based on YCSB core 
 ### 1. Set up YCSB
 Download the distribution to begin testing.
 ```
-curl -OLs https://github.com/mminichino/ycsb-mongodb/releases/download/v1.0.2/ycsb-mongodb-1.0.2.zip
+curl -OLs https://github.com/mminichino/ycsb-mongodb/releases/download/v1.0.3/ycsb-mongodb-1.0.3.zip
 ```
 ```
 unzip ycsb-mongodb-1.0.0.zip
